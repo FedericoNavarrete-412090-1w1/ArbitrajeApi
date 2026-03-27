@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arbitraje USDT</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: #1a1a2e;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .resumen {
+            background: #16213e;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .resumen h2 {
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .resumen-horizontal {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .resumen-lado {
+            flex: 1;
+            background: #0f3460;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .resumen-lado.compras {
+            border-top: 4px solid #00b894;
+        }
+
+        .resumen-lado.ventas {
+            border-top: 4px solid #e74c3c;
+        }
+
+        .resumen-lado h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .resumen-lado.compras h3 {
+            color: #00b894;
+        }
+
+        .resumen-lado.ventas h3 {
+            color: #e74c3c;
+        }
+
+        .resumen-item {
+            background: rgba(255,255,255,0.05);
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .resumen-item label {
+            color: #888;
+            font-size: 11px;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .resumen-item .valor {
+            color: #fff;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .resumen-item .valor.verde {
+            color: #00b894;
+        }
+
+        .resumen-item .valor.rojo {
+            color: #e74c3c;
+        }
+
+        .resumen-item .valor.morado {
+            color: #9b59b6;
+        }
+
+        .progreso-container {
+            margin-top: 20px;
+        }
+
+        .progreso-item {
+            margin-bottom: 15px;
+        }
+
+        .progreso-label {
+            color: #888;
+            font-size: 12px;
+            margin-bottom: 5px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .progreso-bar {
+            background: #1a1a2e;
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progreso-fill {
+            height: 100%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 8px;
+            font-size: 11px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .progreso-fill.compras {
+            background: linear-gradient(90deg, #00b894, #00d9a5);
+        }
+
+        .progreso-fill.ventas {
+            background: linear-gradient(90deg, #e74c3c, #ff6b6b);
+        }
+
+        .btn-liquidar {
+            width: 100%;
+            padding: 15px;
+            background: #f1c40f;
+            color: #000;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+
+        .btn-liquidar:hover {
+            background: #f39c12;
+        }
+
+        .btn-liquidar:disabled {
+            background: #555;
+            color: #888;
+            cursor: not-allowed;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            padding: 20px 50px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .btn-comprar {
+            background: #00b894;
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+        }
+
+        .btn-vender {
+            background: #e74c3c;
+            color: #fff;
+            box-shadow: 0 5px 15px rgba(231, 76, 60, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .form-container {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            width: 400px;
+            max-width: 90%;
+        }
+
+        .form-container h2 {
+            color: #fff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #aaa;
+            margin-bottom: 5px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #333;
+            border-radius: 8px;
+            background: #0f3460;
+            color: #fff;
+            font-size: 16px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #00b894;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-submit.comprar {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .btn-submit.vender {
+            background: #e74c3c;
+            color: #fff;
+        }
+
+        .btn-cerrar {
+            width: 100%;
+            padding: 10px;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .operaciones {
+            display: flex;
+            gap: 30px;
+        }
+
+        .seccion {
+            flex: 1;
+            background: #16213e;
+            padding: 20px;
+            border-radius: 15px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .seccion h3 {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid;
+        }
+
+        .seccion.compras h3 {
+            border-color: #00b894;
+            color: #00b894;
+        }
+
+        .seccion.ventas h3 {
+            border-color: #e74c3c;
+            color: #e74c3c;
+        }
+
+        .tabla {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .tabla th,
+        .tabla td {
+            padding: 8px 3px;
+            text-align: left;
+            color: #ccc;
+            font-size: 12px;
+            border-bottom: 1px solid #333;
+        }
+
+        .tabla th {
+            color: #888;
+            font-weight: normal;
+        }
+
+        .empty {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        .btn-eliminar {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .liquidaciones {
+            margin-top: 30px;
+            background: #16213e;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .liquidaciones h3 {
+            color: #f1c40f;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .liquidacion-item {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #f1c40f;
+        }
+
+        .liquidacion-item .fecha {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .liquidacion-item .detalle {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+
+        .liquidacion-item .ganancia {
+            color: #00b894;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .info-liquidable {
+            background: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .info-liquidable .monto {
+            color: #f1c40f;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .info-liquidable .descripcion {
+            color: #888;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Arbitraje USDT</h1>
+
+        <div class="resumen">
+            <h2>Resumen de Operaciones</h2>
+            
+            <div class="info-liquidable">
+                <div class="monto" id="monto-liquidable">$0.00 USDT</div>
+                <div class="descripcion">disponible para liquidar (<span id="bloques-liquidables">0</span> bloques de $1000)</div>
+            </div>
+
+            <div class="resumen-horizontal">
+                <div class="resumen-lado compras">
+                    <h3>COMPRAS</h3>
+                    <div class="resumen-item">
+                        <label>Monto USDT</label>
+                        <div class="valor verde" id="total-compras-usdt">0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>Remanente</label>
+                        <div class="valor morado" id="saldo-remanente-compras">+0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>Total</label>
+                        <div class="valor verde" id="total-compras-con-remanente">0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>Total Pesos</label>
+                        <div class="valor" id="total-compras-pesos">$0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>TC Promedio</label>
+                        <div class="valor" id="tc-compra">$0.00</div>
+                    </div>
+                    <div class="progreso-item">
+                        <div class="progreso-label">
+                            <span>Progreso</span>
+                            <span id="progreso-compras-texto">0%</span>
+                        </div>
+                        <div class="progreso-bar">
+                            <div class="progreso-fill compras" id="progreso-compras" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="resumen-lado ventas">
+                    <h3>VENTAS</h3>
+                    <div class="resumen-item">
+                        <label>Monto USDT</label>
+                        <div class="valor rojo" id="total-ventas-usdt">0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>Remanente</label>
+                        <div class="valor morado" id="saldo-remanente-ventas">+0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>Total</label>
+                        <div class="valor rojo" id="total-ventas-con-remanente">0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>Total Pesos</label>
+                        <div class="valor" id="total-ventas-pesos">$0.00</div>
+                    </div>
+                    <div class="resumen-item">
+                        <label>TC Promedio</label>
+                        <div class="valor" id="tc-venta">$0.00</div>
+                    </div>
+                    <div class="progreso-item">
+                        <div class="progreso-label">
+                            <span>Progreso</span>
+                            <span id="progreso-ventas-texto">0%</span>
+                        </div>
+                        <div class="progreso-bar">
+                            <div class="progreso-fill ventas" id="progreso-ventas" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn-liquidar" id="btn-liquidar" onclick="liquidar()" disabled>
+                LIQUIDAR Y CALCULAR GANANCIAS
+            </button>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-comprar" onclick="abrirModal('compra')">COMPRAR</button>
+            <button class="btn btn-vender" onclick="abrirModal('venta')">VENDER</button>
+        </div>
+
+        <div class="operaciones">
+            <div class="seccion ventas">
+                <h3>Ventas</h3>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>USDT</th>
+                            <th>Pesos</th>
+                            <th>Exch.</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-ventas"></tbody>
+                </table>
+                <div id="empty-ventas" class="empty">No hay ventas registradas</div>
+            </div>
+
+            <div class="seccion compras">
+                <h3>Compras</h3>
+                <table class="tabla">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>USDT</th>
+                            <th>Pesos</th>
+                            <th>Exch.</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabla-compras"></tbody>
+                </table>
+                <div id="empty-compras" class="empty">No hay compras registradas</div>
+            </div>
+        </div>
+
+        <div class="liquidaciones" id="liquidaciones-container" style="display: none;">
+            <h3>Historial de Liquidaciones</h3>
+            <div id="liquidaciones-lista"></div>
+        </div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="form-container">
+            <h2 id="modal-titulo">Nueva Operacion</h2>
+            <form id="form-operacion">
+                <div class="form-group">
+                    <label>Monto USDT</label>
+                    <input type="number" id="monto-usdt" step="0.01" min="0.01" required placeholder="Ej: 1000.00">
+                </div>
+                <div class="form-group">
+                    <label>Monto Pesos</label>
+                    <input type="number" id="monto-pesos" step="0.01" min="0.01" required placeholder="Ej: 1850000.00">
+                </div>
+                <div class="form-group">
+                    <label>Exchange</label>
+                    <select id="exchange" required>
+                        <option value="">Seleccionar...</option>
+                        <option value="BingX">BingX</option>
+                        <option value="Bitget">Bitget</option>
+                        <option value="Otros">Otros</option>
+                    </select>
+                </div>
+                <button type="submit" id="btn-submit" class="btn-submit comprar">Guardar</button>
+                <button type="button" class="btn-cerrar" onclick="cerrarModal()">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let tipoOperacion = '';
+
+        function abrirModal(tipo) {
+            tipoOperacion = tipo;
+            const modal = document.getElementById('modal');
+            const titulo = document.getElementById('modal-titulo');
+            const btnSubmit = document.getElementById('btn-submit');
+
+            titulo.textContent = tipo === 'compra' ? 'Nueva Compra' : 'Nueva Venta';
+            btnSubmit.className = `btn-submit ${tipo}`;
+            btnSubmit.textContent = tipo === 'compra' ? 'Guardar Compra' : 'Guardar Venta';
+
+            modal.classList.add('active');
+        }
+
+        function cerrarModal() {
+            document.getElementById('modal').classList.remove('active');
+            document.getElementById('form-operacion').reset();
+        }
+
+        document.getElementById('form-operacion').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                MontoUSDT: parseFloat(document.getElementById('monto-usdt').value),
+                MontoPesos: parseFloat(document.getElementById('monto-pesos').value),
+                Exchange: document.getElementById('exchange').value
+            };
+
+            const endpoint = tipoOperacion === 'compra' ? 'api/Compra' : 'api/Venta';
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (res.ok) {
+                    cerrarModal();
+                    cargarTodo();
+                } else {
+                    alert('Error al guardar');
+                }
+            } catch (err) {
+                alert('Error de conexion');
+            }
+        });
+
+        async function cargarTodo() {
+            await Promise.all([
+                cargarResumen(),
+                cargarOperaciones(),
+                cargarLiquidaciones()
+            ]);
+        }
+
+        async function cargarResumen() {
+            try {
+                const res = await fetch('api/Resumen');
+                const data = await res.json();
+
+                const remanenteCompras = data.saldoRemanenteComprasUSDT || 0;
+                const remanenteVentas = data.saldoRemanenteVentasUSDT || 0;
+                const totalCompras = data.totalComprasConRemanente || 0;
+                const totalVentas = data.totalVentasConRemanente || 0;
+
+                document.getElementById('monto-liquidable').textContent = '$' + data.montoLiquidable.toFixed(2) + ' USDT';
+                document.getElementById('bloques-liquidables').textContent = data.bloquesLiquidables;
+                
+                document.getElementById('tc-compra').textContent = '$' + (data.tipoCambioCompraPromedio || 0).toFixed(2);
+                document.getElementById('tc-venta').textContent = '$' + (data.tipoCambioVentaPromedio || 0).toFixed(2);
+                
+                document.getElementById('total-compras-usdt').textContent = data.totalComprasUSDT.toFixed(2);
+                document.getElementById('total-ventas-usdt').textContent = data.totalVentasUSDT.toFixed(2);
+                
+                document.getElementById('saldo-remanente-compras').textContent = remanenteCompras > 0 ? '+' + remanenteCompras.toFixed(2) : '0.00';
+                document.getElementById('saldo-remanente-ventas').textContent = remanenteVentas > 0 ? '+' + remanenteVentas.toFixed(2) : '0.00';
+                
+                document.getElementById('total-compras-con-remanente').textContent = totalCompras.toFixed(2);
+                document.getElementById('total-ventas-con-remanente').textContent = totalVentas.toFixed(2);
+                
+                document.getElementById('total-compras-pesos').textContent = '$' + data.totalComprasPesos.toLocaleString('es-AR', {minimumFractionDigits: 2});
+                document.getElementById('total-ventas-pesos').textContent = '$' + data.totalVentasPesos.toLocaleString('es-AR', {minimumFractionDigits: 2});
+
+                document.getElementById('progreso-compras').style.width = data.progresoCompras + '%';
+                document.getElementById('progreso-compras-texto').textContent = data.progresoCompras.toFixed(0) + '%';
+                document.getElementById('progreso-ventas').style.width = data.progresoVentas + '%';
+                document.getElementById('progreso-ventas-texto').textContent = data.progresoVentas.toFixed(0) + '%';
+
+                document.getElementById('btn-liquidar').disabled = !data.puedeLiquidar;
+            } catch (err) {
+                console.error('Error cargando resumen', err);
+            }
+        }
+
+        async function cargarOperaciones() {
+            try {
+                const [compras, ventas] = await Promise.all([
+                    fetch('api/Compra').then(r => r.json()),
+                    fetch('api/Venta').then(r => r.json())
+                ]);
+
+                renderTabla('compras', compras);
+                renderTabla('ventas', ventas);
+            } catch (err) {
+                console.error('Error cargando operaciones');
+            }
+        }
+
+        function renderTabla(tipo, datos) {
+            const tbody = document.getElementById(`tabla-${tipo}`);
+            const empty = document.getElementById(`empty-${tipo}`);
+
+            if (datos.length === 0) {
+                tbody.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+
+            empty.style.display = 'none';
+            tbody.innerHTML = datos.map(item => `
+                <tr>
+                    <td>${new Date(item.fecha).toLocaleDateString('es-AR')}</td>
+                    <td>${item.montoUSDT.toFixed(2)}</td>
+                    <td>${item.montoPesos.toLocaleString('es-AR')}</td>
+                    <td>${item.exchange}</td>
+                    <td><button class="btn-eliminar" onclick="eliminar('${tipo}', ${item.id})">X</button></td>
+                </tr>
+            `).join('');
+        }
+
+        async function eliminar(tipo, id) {
+            if (!confirm('Eliminar esta operacion?')) return;
+
+            const endpoint = tipo === 'compras' ? 'api/Compra' : 'api/Venta';
+            await fetch(`${endpoint}/${id}`, { method: 'DELETE' });
+            cargarTodo();
+        }
+
+        async function liquidar() {
+            const confirmMsg = 'Esta seguro de liquidar? Se eliminaran las operaciones liquidadas y se guardara la ganancia.';
+            if (!confirm(confirmMsg)) return;
+
+            try {
+                const res = await fetch('api/Resumen/liquidar', { method: 'POST' });
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert(`LIQUIDACION EXITOSA!\n\nBloques liquidados: ${data.bloquesLiquidados}\nSaldo restante: ${data.saldoRestanteUSDT.toFixed(2)} USDT\n\nGanancia: $${data.gananciaTotalPesos.toLocaleString('es-AR', {minimumFractionDigits: 2})}`);
+                    cargarTodo();
+                } else {
+                    alert(data.message || 'Error al liquidar');
+                }
+            } catch (err) {
+                alert('Error de conexion');
+            }
+        }
+
+        async function cargarLiquidaciones() {
+            try {
+                const res = await fetch('api/Resumen/liquidaciones');
+                const liquidaciones = await res.json();
+
+                const container = document.getElementById('liquidaciones-container');
+                const lista = document.getElementById('liquidaciones-lista');
+
+                if (liquidaciones.length === 0) {
+                    container.style.display = 'none';
+                    return;
+                }
+
+                container.style.display = 'block';
+                lista.innerHTML = liquidaciones.slice(0, 5).map(l => `
+                    <div class="liquidacion-item">
+                        <div class="fecha">${new Date(l.fechaLiquidacion).toLocaleString('es-AR')}</div>
+                        <div class="detalle">
+                            <span>$${l.totalComprasUSDT.toFixed(2)} USDT a $${l.tipoCambioCompraPromedio.toFixed(2)}</span>
+                            <span>→ $${l.totalVentasUSDT.toFixed(2)} USDT a $${l.tipoCambioVentaPromedio.toFixed(2)}</span>
+                        </div>
+                        <div class="ganancia">Ganancia: $${Number(l.gananciaPesos).toLocaleString('es-AR', {minimumFractionDigits: 2})}</div>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Error cargando liquidaciones');
+            }
+        }
+
+        cargarTodo();
+    </script>
+</body>
+</html>
